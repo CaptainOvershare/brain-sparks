@@ -1,0 +1,8 @@
+# Static site: no build step. Netlify serves this folder as-is.
+[build]
+  publish = "."
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
