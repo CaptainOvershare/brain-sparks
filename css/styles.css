@@ -379,3 +379,52 @@ body[data-game="reading"] .result .score { color: var(--y); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Picture Slide (puzzle) — accent is the M+Y overprint red ---------- */
+:root { --r: #FF6A3D; }
+body[data-game="puzzle"] { --game: var(--r); --game-bg: var(--r); }
+.tile[data-game="puzzle"] { background: var(--r); }
+.btn[data-accent="puzzle"] { background: var(--r); color: var(--on-ink); border-color: transparent; }
+
+.pz-top { display: flex; align-items: center; gap: .8rem; margin-bottom: .9rem; }
+.pz-fig { margin: 0; flex: none; text-align: center; }
+.pz-preview { display: block; width: 88px; height: 88px; border-radius: 10px; border: 3px solid var(--game); object-fit: cover; }
+.pz-fig figcaption { font-size: .85rem; color: var(--ink-soft); font-weight: 800; margin-top: .15rem; }
+.pz-tools { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.btn.pz-tool { min-height: 64px; padding: .5rem .4rem; font-size: 1rem; white-space: nowrap; }
+.btn.pz-tool[aria-pressed="true"] { border-color: var(--game); color: var(--game); }
+
+.pz-board {
+  position: relative; width: 100%; max-width: 520px; aspect-ratio: 1 / 1; margin: 0 auto;
+  background: var(--panel-2); border: 3px solid var(--game); border-radius: 14px; overflow: hidden;
+}
+.pz-tile {
+  position: absolute; left: 0; top: 0; padding: 0; margin: 0;
+  width: calc(100% / var(--n)); height: calc(100% / var(--n));
+  border: 2px solid var(--k); border-radius: 8px; cursor: pointer;
+  background-color: var(--panel); background-repeat: no-repeat;
+  background-size: calc(var(--n) * 100%) calc(var(--n) * 100%);
+  transition: transform .18s ease; touch-action: manipulation;
+}
+.pz-tile:focus-visible { outline: 4px solid var(--y); outline-offset: -4px; z-index: 2; }
+.pz-empty { visibility: hidden; }
+.pz-num {
+  position: absolute; left: 6px; top: 6px; min-width: 1.7em; padding: 0 .3em;
+  font-size: .85rem; font-weight: 900; line-height: 1.6; border-radius: 8px;
+  background: var(--k); color: var(--ink); display: none;
+}
+.pz-board.show-nums .pz-num { display: block; }
+.pz-peek { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; z-index: 3; pointer-events: none; }
+.pz-board.peeking .pz-peek { display: block; }
+.pz-board.solved .pz-tile { border-color: transparent; border-radius: 0; cursor: default; }
+.pz-board.solved .pz-empty { visibility: visible; }
+.pz-board.solved .pz-num { display: none; }
+
+.result-pic { display: block; width: min(70%, 260px); aspect-ratio: 1 / 1; object-fit: cover; margin: .3rem auto 1rem; border-radius: 12px; border: 3px solid var(--game); }
+
+.gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; }
+.gal-item { margin: 0; text-align: center; }
+.gal-item img, .gal-locked { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 10px; border: 2px solid var(--line); }
+.gal-item.done img { border-color: var(--r); }
+.gal-locked { display: grid; place-items: center; background: var(--panel-2); font-family: var(--display); font-size: 1.8rem; color: var(--ink-soft); }
+.gal-item figcaption { font-size: .8rem; font-weight: 800; margin-top: .2rem; color: var(--ink-soft); line-height: 1.25; }

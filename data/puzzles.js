@@ -1,0 +1,15 @@
+/* Picture library for the "Picture Slide" puzzle.
+   To add a picture: put a square image in images/puzzles/ and add one line below.
+   file  = the file name inside images/puzzles/ (jpg, png or webp)
+   title = the name shown to the player
+   The order here does not matter; the game picks one she hasn't done recently. */
+window.BS_PUZZLES = [
+  { file: 'sunset-sea.webp',       title: 'Sunset Sail' },
+  { file: 'hot-air-balloons.webp', title: 'Hot Air Balloons' },
+  { file: 'tulip-field.webp',      title: 'Tulip Field' },
+  { file: 'mountain-lake.webp',    title: 'Mountain Lake' },
+  { file: 'cmyk-shapes.webp',      title: 'Color Shapes' },
+  { file: 'lighthouse-dusk.webp',  title: 'Lighthouse at Dusk' },
+  { file: 'patchwork-quilt.webp',  title: 'Patchwork Quilt' },
+  { file: 'night-village.webp',    title: 'Night Village' }
+];

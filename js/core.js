@@ -3,7 +3,7 @@
   'use strict';
 
   const KEY = 'brainSparks.v1';
-  const MAX_LEVEL = { memory: 4, words: 3, math: 6, focus: 5, reading: 3 };
+  const MAX_LEVEL = { memory: 4, words: 3, math: 6, focus: 5, reading: 3, puzzle: 3 };
 
   function todayStr(d) {
     d = d || new Date();

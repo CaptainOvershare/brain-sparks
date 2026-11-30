@@ -3,7 +3,7 @@
   'use strict';
   const { Store, Sound, h, pick } = BS;
   const app = document.getElementById('app');
-  const ORDER = ['memory', 'words', 'math', 'focus', 'reading'];
+  const ORDER = ['memory', 'words', 'math', 'focus', 'reading', 'puzzle'];
   const games = ORDER.map(id => BS.games.find(g => g.id === id)).filter(Boolean);
   const byId = id => games.find(g => g.id === id);
   let session = 0; // bumps on every screen change so an abandoned game stops quietly
@@ -145,6 +145,7 @@
         [1, 2, 3].map(i => h('span', { class: i <= stars ? '' : 'off', 'aria-hidden': 'true' }, '⭐'))),
       rec.isBest && rec.prevBest > 0 ? h('div', { class: 'new-best' }, '🏆 New best score!') : null,
       rec.isBest && rec.prevBest === 0 ? h('div', { class: 'new-best' }, '🎉 First score saved!') : null,
+      r.image ? h('img', { class: 'result-pic', src: r.image, alt: r.imageAlt || '' }) : null,
       h('div', { class: 'score' }, String(r.score)),
       h('div', { class: 'score-lbl' }, 'points' + (!rec.isBest ? ' · best ' + Store.best(g.id) : '')),
       h('p', { class: 'cheer' }, pick(CHEERS[stars])),
@@ -190,10 +191,23 @@
         games.map(g => h('li', null, g.icon + '  ' + g.name + ': ' + (Store.best(g.id) || '—'))),
         h('li', null, '🔥 Longest streak: ' + Store.longest() + (Store.longest() === 1 ? ' day' : ' days'))),
       h('p', { class: 'muted', style: { marginTop: '.8rem', fontSize: '.95rem' } }, 'Scores are saved only on this device.')));
+    if (BS.Puzzles && BS.Puzzles.list().length) {
+      const pr = BS.Puzzles.progress();
+      app.appendChild(h('section', { class: 'card' },
+        h('h2', null, '🧩 Picture gallery'),
+        h('p', null, pr.completed + ' of ' + pr.total + ' pictures completed'),
+        h('div', { class: 'gallery' }, BS.Puzzles.list().map(p => {
+          const d = pr.done[p.file];
+          return h('figure', { class: 'gal-item' + (d ? ' done' : '') },
+            d ? h('img', { src: BS.Puzzles.dir + encodeURI(p.file), alt: p.title, loading: 'lazy' })
+              : h('div', { class: 'gal-locked', 'aria-hidden': 'true' }, '?'),
+            h('figcaption', null, d ? p.title : 'Not yet solved'));
+        }))));
+    }
     app.appendChild(h('div', { class: 'btn-row' },
       h('button', { class: 'btn block', type: 'button', onclick: () => { Store.setSetting('name', name.value.trim()); go('#/'); } }, 'Done'),
       h('button', { class: 'linkish', type: 'button', onclick: () => {
-        if (confirm('Clear all scores and the streak on this device? This cannot be undone.')) { Store.reset(); try { localStorage.removeItem('brainSparks.readSeen'); } catch (e) {} toast('Scores cleared'); renderSettings(); }
+        if (confirm('Clear all scores and the streak on this device? This cannot be undone.')) { Store.reset(); try { localStorage.removeItem('brainSparks.readSeen'); } catch (e) {} if (BS.Puzzles) BS.Puzzles.clear(); toast('Scores cleared'); renderSettings(); }
       } }, 'Clear my scores')));
   }
 

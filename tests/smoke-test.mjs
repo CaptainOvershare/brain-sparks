@@ -1,6 +1,6 @@
 import { chromium, devices } from 'playwright';
 const BASE = 'http://localhost:8765/';
-const OUT = process.env.OUT || '/workspace/mom-brain-games-screens/v2/';
+const OUT = process.env.OUT || '/workspace/mom-brain-games-screens/v3/';
 const errors = [];
 const browser = await chromium.launch();
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true });
@@ -42,7 +42,7 @@ async function answerChoices(snapAt, name) {
 async function openGame(id) {
   await page.goto(BASE + '#/');
   await page.waitForSelector('.tile');
-  await page.click(`.tile[aria-label^="${({memory:'Pair Up',words:'Word Wise',math:'Number Nimble',focus:'Odd One Out',reading:'Story Time'})[id]}"]`);
+  await page.click(`.tile[aria-label^="${({memory:'Pair Up',words:'Word Wise',math:'Number Nimble',focus:'Odd One Out',reading:'Story Time',puzzle:'Picture Slide'})[id]}"]`);
   await page.waitForSelector('.intro-head');
 }
 
@@ -110,6 +110,77 @@ await page.waitForSelector('.passage');
 await shot('12-reading-passage', true);
 await answerChoices(1, '13-reading-question');
 
+// Puzzle (Picture Slide): solve it for real by clicking tiles along a BFS solution.
+function solve3(start, n, EMPTY) {
+  const goal = Array.from({ length: n * n }, (_, i) => i).join(',');
+  const key = b => b.join(',');
+  const prev = new Map([[key(start), null]]); const q = [start];
+  while (q.length) {
+    const b = q.shift(); const k = key(b);
+    if (k === goal) { const path = []; let cur = k; while (prev.get(cur)) { const [pk, tile] = prev.get(cur); path.push(tile); cur = pk; } return path.reverse(); }
+    const e = b.indexOf(EMPTY), r = Math.floor(e / n), c = e % n;
+    for (const p of [r > 0 && e - n, r < n - 1 && e + n, c > 0 && e - 1, c < n - 1 && e + 1]) {
+      if (p === false) continue;
+      const nb = b.slice(); nb[e] = nb[p]; nb[p] = EMPTY; const nk = key(nb);
+      if (!prev.has(nk)) { prev.set(nk, [k, b[p]]); q.push(nb); }
+    }
+  }
+  return null;
+}
+await openGame('puzzle');
+await shot('20-puzzle-instructions');
+await page.click('button:has-text("Start")');
+await page.waitForSelector('.pz-board');
+await page.waitForTimeout(400);
+let dbg = await page.evaluate(() => ({ b: BS._puzzleDebug.board(), n: BS._puzzleDebug.n, E: BS._puzzleDebug.EMPTY }));
+// 1) a tile that cannot move should give a gentle message, not move
+{
+  const e = dbg.b.indexOf(dbg.E), n = dbg.n;
+  const bad = dbg.b.findIndex((v, i) => v !== dbg.E && Math.floor(i / n) !== Math.floor(e / n) && i % n !== e % n);
+  await page.click(`.pz-tile[aria-label^="Tile ${dbg.b[bad] + 1},"]`);
+  const after = await page.evaluate(() => BS._puzzleDebug.board());
+  if (after.join() !== dbg.b.join()) errors.push('[test] unmovable tile moved');
+  if (!(await page.textContent('.feedback')).includes('can’t move')) errors.push('[test] no hint for unmovable tile');
+}
+// 2) tap a tile two away in the gap's row/column -> both slide (counts 2 more moves)
+{
+  // if the gap is in the middle of a 3x3, nudge it to an edge first with a single slide
+  if (dbg.n === 3 && dbg.b.indexOf(dbg.E) === 4) {
+    await page.click(`.pz-tile[aria-label^="Tile ${dbg.b[1] + 1},"]`); await page.waitForTimeout(250);
+    dbg.b = await page.evaluate(() => BS._puzzleDebug.board());
+  }
+  const before = parseInt((await page.textContent('.game-bar .pill:last-child')).replace(/\D/g, ''), 10);
+  const e = dbg.b.indexOf(dbg.E), n = dbg.n, r = Math.floor(e / n), c = e % n;
+  const far = [c >= 2 && e - 2, c <= n - 3 && e + 2, r >= 2 && e - 2 * n, r <= n - 3 && e + 2 * n].find(x => x !== false);
+  await page.click(`.pz-tile[aria-label^="Tile ${dbg.b[far] + 1},"]`);
+  await page.waitForTimeout(300);
+  const mv = await page.textContent('.game-bar .pill:last-child');
+  if (parseInt(mv.replace(/\D/g, ''), 10) !== before + 2) errors.push('[test] multi-slide did not count 2 moves: ' + mv);
+  const after = await page.evaluate(() => BS._puzzleDebug.board());
+  if (after[far] !== dbg.E) errors.push('[test] multi-slide did not move the gap');
+}
+// peek on/off
+await page.click('button:has-text("Peek")'); await page.waitForTimeout(150);
+await shot('22-puzzle-peek');
+await page.click('button:has-text("Hide")');
+await page.click('button:has-text("Numbers")');
+await shot('21-puzzle-in-progress');
+dbg = await page.evaluate(() => ({ b: BS._puzzleDebug.board(), n: BS._puzzleDebug.n, E: BS._puzzleDebug.EMPTY }));
+const path = solve3(dbg.b, dbg.n, dbg.E);
+if (!path) errors.push('[test] puzzle not solvable!');
+console.log('puzzle solution length', path && path.length);
+for (const tile of path || []) {
+  await page.click(`.pz-tile[aria-label^="Tile ${tile + 1},"]`);
+  await page.waitForTimeout(60);
+}
+await page.waitForSelector('button:has-text("See my score")', { timeout: 5000 });
+await page.waitForTimeout(300);
+await shot('23-puzzle-solved');
+await page.click('button:has-text("See my score")');
+await page.waitForSelector('.result');
+await shot('24-puzzle-results', true);
+// solvability check of many shuffles at every size (parity test)
+
 // Home after all games + settings
 await page.goto(BASE + '#/');
 await page.waitForSelector('.tile');
@@ -122,6 +193,14 @@ await page.goto(BASE + '#/'); await page.waitForSelector('.tile');
 await shot('17-home-extra-large-text');
 
 const state = await page.evaluate(() => localStorage.getItem('brainSparks.v1'));
+const sw = await page.evaluate(async () => {
+  const reg = await navigator.serviceWorker.ready;
+  await new Promise(r => setTimeout(r, 1500));
+  const keys = await caches.keys(); const c = await caches.open(keys[0]);
+  const reqs = await c.keys();
+  return { keys, images: reqs.filter(r => r.url.includes('/images/puzzles/')).length, total: reqs.length };
+});
+console.log('SW', JSON.stringify(sw));
 console.log('STATE', state);
 // Desktop check
 const dp = await browser.newPage({ viewport: { width: 1280, height: 900 } });
