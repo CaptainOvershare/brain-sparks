@@ -31,6 +31,13 @@ Best scores, a daily streak, today's progress, text size, name and sound (off by
 The placeholder pictures were drawn with code (`tools/make_placeholder_puzzles.py`), so there are no copyright concerns.
 Resize photos in one go with e.g. `mogrify -resize 1000x1000^ -gravity center -extent 1000x1000 -quality 80 *.jpg` (ImageMagick).
 
+## Background music
+`audio/brain-sparks-theme.mp3` loops in the background when **Music** is turned on (top bar or Settings; off by default,
+volume slider in Settings, default 25%). It starts on a tap (browser autoplay rules), fades in/out, keeps playing across
+screens and pauses when the app is hidden. To swap the track, run
+`python3 tools/make_music_loop.py NEW.mp3 audio/brain-sparks-theme.mp3 --start <music start s> --end <before the ending s>`
+(it cross-fades the end into the start so it loops smoothly), then bump `VERSION` in `sw.js`.
+
 ## Run locally
 ```
 python3 -m http.server 8765   # then open http://localhost:8765

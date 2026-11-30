@@ -2,7 +2,7 @@ import { chromium, devices } from 'playwright';
 const BASE = 'http://localhost:8765/';
 const OUT = process.env.OUT || '/workspace/mom-brain-games-screens/v3/';
 const errors = [];
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true });
 const page = await context.newPage();
 page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errors.push(`[${m.type()}] ${m.text()}`); });
@@ -221,6 +221,67 @@ const sw = await page.evaluate(async () => {
 });
 console.log('SW', JSON.stringify(sw));
 console.log('STATE', state);
+// ---------- Background music ----------
+{
+  const mctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true });
+  const mp = await mctx.newPage();
+  mp.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errors.push(`[music ${m.type()}] ${m.text()}`); });
+  mp.on('pageerror', e => errors.push('[music pageerror] ' + e.message));
+  const check = (cond, msg) => { if (!cond) errors.push('[music test] ' + msg); };
+  const st = () => mp.evaluate(() => ({ on: BS.Music.enabled(), playing: BS.Music.playing(), t: BS.Music.el.currentTime, gain: BS.Music.gain(), src: BS.Music.el.src, pressed: document.getElementById('musicBtn').getAttribute('aria-pressed') }));
+  await mp.goto(BASE); await mp.waitForSelector('.tile');
+  let s0 = await st();
+  check(!s0.on && !s0.playing && !s0.src && s0.pressed === 'false', 'music should be off by default and not downloaded: ' + JSON.stringify(s0));
+  await mp.click('#musicBtn');
+  await mp.waitForTimeout(2200);
+  let s1 = await st();
+  check(s1.on && s1.playing && s1.t > 0.5 && s1.pressed === 'true', 'music did not start: ' + JSON.stringify(s1));
+  check(Math.abs(s1.gain - 0.25) < 0.03, 'default volume not ~0.25 after fade-in: ' + s1.gain);
+  // keeps playing across screens without restarting
+  await mp.click('.tile[data-game="math"]'); await mp.waitForSelector('.intro-head');
+  await mp.click('button:has-text("Start")'); await mp.waitForSelector('.choice');
+  await mp.click('#homeBtn'); await mp.waitForSelector('.tile');
+  await mp.waitForTimeout(500);
+  let s2 = await st();
+  check(s2.playing && s2.t > s1.t, 'music restarted or stopped on screen change: ' + s1.t + ' -> ' + s2.t);
+  // pauses when hidden, resumes when visible
+  await mp.evaluate(() => BS.Music.handleVisibility(true)); await mp.waitForTimeout(600);
+  check(!(await st()).playing, 'music did not pause when hidden');
+  await mp.evaluate(() => BS.Music.handleVisibility(false)); await mp.waitForTimeout(600);
+  check((await st()).playing, 'music did not resume when visible');
+  // settings: toggle state + volume slider
+  await mp.click('button:has-text("Settings")'); await mp.waitForSelector('#musicVol');
+  check((await mp.getAttribute('.toggle[data-key="music"]', 'aria-pressed')) === 'true', 'settings music toggle not On');
+  check((await mp.getAttribute('.toggle[data-key="sound"]', 'aria-pressed')) === 'false', 'sound effects should stay off');
+  await mp.$eval('#musicVol', el => { el.value = 40; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  await mp.waitForTimeout(400);
+  const s3 = await st();
+  check(Math.abs(s3.gain - 0.4) < 0.03, 'volume slider did not change gain: ' + s3.gain);
+  check(JSON.parse(await mp.evaluate(() => localStorage.getItem('brainSparks.v1'))).settings.musicVolume === 0.4, 'volume not saved');
+  await mp.$eval('.toggle[data-key="music"]', el => el.scrollIntoView({ block: 'center' }));
+  await mp.waitForTimeout(200);
+  await mp.screenshot({ path: OUT + '26-music-settings.png' });
+  // remembered after reload; starts again only after a tap (served by the service worker now)
+  await mp.evaluate(() => { location.hash = '#/'; }); await mp.reload(); await mp.waitForSelector('.tile');
+  await mp.waitForTimeout(500);
+  const s4 = await st();
+  check(s4.on && !s4.playing && s4.pressed === 'true', 'after reload: should be on but waiting for a tap: ' + JSON.stringify(s4));
+  check(await mp.evaluate(() => !!navigator.serviceWorker.controller), 'page not controlled by the service worker');
+  await mp.click('.hero');
+  await mp.waitForTimeout(1500);
+  const s5 = await st();
+  check(s5.playing && s5.t > 0.3, 'did not start on first tap after reload: ' + JSON.stringify(s5));
+  // loop is set and the file is the full loop
+  check(await mp.evaluate(() => BS.Music.el.loop && BS.Music.el.duration > 60), 'audio not looping / wrong duration');
+  // turn off from the top bar: fades and pauses
+  await mp.click('#musicBtn'); await mp.waitForTimeout(1200);
+  const s6 = await st();
+  check(!s6.on && !s6.playing && s6.pressed === 'false', 'music did not turn off: ' + JSON.stringify(s6));
+  console.log('MUSIC', JSON.stringify({ s1, s2: s2.t, s3: s3.gain, s5: s5.t }));
+  await mp.screenshot({ path: OUT + '27-topbar-music-off.png' });
+  await mctx.close();
+}
+
 // Desktop check
 const dp = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 dp.on('pageerror', e => errors.push('[desktop pageerror] ' + e.message));

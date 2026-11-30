@@ -14,9 +14,18 @@
     document.documentElement.classList.toggle('big-text', !!s.bigText);
     const btn = document.getElementById('soundBtn');
     btn.setAttribute('aria-pressed', s.sound ? 'true' : 'false');
-    btn.querySelector('.sound-icon').textContent = s.sound ? '🔊' : '🔇';
-    btn.querySelector('.sound-label').textContent = s.sound ? 'Sound on' : 'Sound off';
+    btn.querySelector('.bt-icon').textContent = s.sound ? '🔊' : '🔇';
+    btn.querySelector('.bt-state').textContent = s.sound ? 'On' : 'Off';
+    const mb = document.getElementById('musicBtn');
+    mb.setAttribute('aria-pressed', s.music ? 'true' : 'false');
+    mb.querySelector('.bt-state').textContent = s.music ? 'On' : 'Off';
   }
+  document.getElementById('musicBtn').addEventListener('click', () => { BS.Music.toggle(); });
+  BS.Music.onChange(() => {
+    applySettings();
+    const t = document.querySelector('.toggle[data-key="music"]');
+    if (t) { const on = BS.Music.enabled(); t.setAttribute('aria-pressed', on ? 'true' : 'false'); t.textContent = on ? 'On' : 'Off'; }
+  });
   document.getElementById('soundBtn').addEventListener('click', () => {
     Store.setSetting('sound', !Store.settings().sound);
     applySettings();
@@ -163,6 +172,17 @@
   }
 
   /* ---------- Settings ---------- */
+  function volumeRow() {
+    const pct = () => Math.round(BS.Music.volume() * 100);
+    const out = h('output', { class: 'vol-value', for: 'musicVol' }, pct() + '%');
+    const range = h('input', { type: 'range', id: 'musicVol', min: 0, max: 60, step: 5, value: pct(), 'aria-describedby': 'musicVolHelp' });
+    range.addEventListener('input', () => { BS.Music.setVolume(range.value / 100); out.textContent = range.value + '%'; });
+    return h('div', { class: 'vol-row' },
+      h('label', { for: 'musicVol', class: 'lbl' }, 'Music volume ', out),
+      range,
+      h('span', { class: 'sub', id: 'musicVolHelp' }, 'Slide right for louder. Sound effects are not affected.'));
+  }
+
   function renderSettings() {
     screen();
     const s = Store.settings();
@@ -170,8 +190,9 @@
     const name = h('input', { type: 'text', id: 'nameInput', value: s.name || '', autocomplete: 'given-name', placeholder: 'e.g. Mom', maxlength: 30 });
     name.addEventListener('change', () => { Store.setSetting('name', name.value.trim()); toast('Saved'); });
     const toggle = (key, label, sub) => {
-      const b = h('button', { class: 'toggle', type: 'button', 'aria-pressed': s[key] ? 'true' : 'false' }, s[key] ? 'On' : 'Off');
+      const b = h('button', { class: 'toggle', type: 'button', 'data-key': key, 'aria-pressed': s[key] ? 'true' : 'false' }, s[key] ? 'On' : 'Off');
       b.addEventListener('click', () => {
+        if (key === 'music') { BS.Music.toggle(); return; }
         const v = !Store.settings()[key];
         Store.setSetting(key, v);
         b.setAttribute('aria-pressed', v ? 'true' : 'false');
@@ -184,7 +205,9 @@
     app.appendChild(h('section', { class: 'card' },
       h('div', { class: 'field' }, h('label', { for: 'nameInput' }, 'Your name (for the greeting)'), name),
       toggle('bigText', 'Extra-large text', 'Makes all the words bigger.'),
-      toggle('sound', 'Sounds', 'Soft chimes for right and wrong answers.')));
+      toggle('sound', 'Sounds', 'Soft chimes for right and wrong answers.'),
+      toggle('music', 'Music', 'Gentle background music that plays while you use the app.'),
+      volumeRow()));
     app.appendChild(h('section', { class: 'card' },
       h('h2', null, 'Your records'),
       h('ul', { class: 'result-details' },

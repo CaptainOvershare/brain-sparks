@@ -22,15 +22,21 @@
     <button class="topbar-home" id="homeBtn" aria-label="Go to home screen">
       <span class="logo" aria-hidden="true">✦</span><span class="brand"><span class="b1">Brain</span> <span class="b2">Sparks</span></span>
     </button>
-    <button class="sound-toggle" id="soundBtn" aria-pressed="false">
-      <span class="sound-icon" aria-hidden="true">🔇</span><span class="sound-label">Sound off</span>
-    </button>
+    <div class="bar-toggles">
+      <button class="bar-toggle" id="soundBtn" type="button" aria-pressed="false" aria-label="Sound effects">
+        <span class="bt-icon" aria-hidden="true">🔇</span><span class="bt-text"><span class="bt-name">Sound</span><span class="bt-state">Off</span></span>
+      </button>
+      <button class="bar-toggle music" id="musicBtn" type="button" aria-pressed="false" aria-label="Background music">
+        <span class="bt-icon" aria-hidden="true">🎵</span><span class="bt-text"><span class="bt-name">Music</span><span class="bt-state">Off</span></span>
+      </button>
+    </div>
   </header>
   <main id="app" tabindex="-1" aria-live="polite"></main>
   <footer class="site-footer">Made with <span class="heart" role="img" aria-label="love">❤️</span> by <strong>Jon</strong></footer>
   <noscript><p class="noscript">Please turn on JavaScript to play the games.</p></noscript>
 
   <script src="js/core.js"></script>
+  <script src="js/music.js"></script>
   <script src="data/words.js"></script>
   <script src="data/passages.js"></script>
   <script src="data/puzzles.js"></script>

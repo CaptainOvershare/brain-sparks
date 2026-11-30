@@ -19,7 +19,7 @@
       bests: {}, levels: {}, plays: {},
       streak: { count: 0, last: null, longest: 0 },
       today: { date: null, played: [] },
-      settings: { sound: false, bigText: false, name: '' }
+      settings: { sound: false, music: false, musicVolume: 0.25, bigText: false, name: '' }
     };
   }
 
