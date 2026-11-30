@@ -4,6 +4,14 @@
    title = the name shown to the player
    The order here does not matter; the game picks one she hasn't done recently. */
 window.BS_PUZZLES = [
+  // Family pups (titles are just the names: edit freely)
+  { file: 'walnut.webp',           title: 'Walnut' },
+  { file: 'clark.webp',            title: 'Clark' },
+  { file: 'eeyore.webp',           title: 'Eeyore' },
+  { file: 'raven.webp',            title: 'Raven' },
+  { file: 'abby.webp',             title: 'Abby' },
+  { file: 'norman.webp',           title: 'Norman' },
+  // Placeholder pictures drawn with code (tools/make_placeholder_puzzles.py)
   { file: 'sunset-sea.webp',       title: 'Sunset Sail' },
   { file: 'hot-air-balloons.webp', title: 'Hot Air Balloons' },
   { file: 'tulip-field.webp',      title: 'Tulip Field' },

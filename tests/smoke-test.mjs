@@ -191,7 +191,26 @@ await shot('15-settings', true);
 await page.click('.switch-row:has-text("Extra-large") .toggle');
 await page.goto(BASE + '#/'); await page.waitForSelector('.tile');
 await shot('17-home-extra-large-text');
+await page.goto(BASE + '#/settings'); await page.waitForSelector('.toggle');
 
+// A family-pup puzzle in progress: mark every picture done except Raven so the game picks her.
+await page.evaluate(() => {
+  const done = {}; BS_PUZZLES.forEach(p => { if (p.file !== 'raven.webp') done[p.file] = { count: 1, best: {} }; });
+  localStorage.setItem('brainSparks.puzzles', JSON.stringify({ done, recent: [] }));
+  localStorage.setItem('brainSparks.puzzleNumbers', '0');
+});
+await page.click('.switch-row:has-text("Extra-large") .toggle'); // back to normal text size
+await openGame('puzzle');
+await page.click('button:has-text("Start")');
+await page.waitForSelector('.pz-board');
+if (!(await page.textContent('.game-bar .pill:first-child')).includes('Raven')) errors.push('[test] expected the Raven puzzle');
+{
+  const d = await page.evaluate(() => ({ b: BS._puzzleDebug.board(), n: BS._puzzleDebug.n, E: BS._puzzleDebug.EMPTY }));
+  const e = d.b.indexOf(d.E), nb = [e - d.n, e + d.n, e % d.n ? e - 1 : -1, (e + 1) % d.n ? e + 1 : -1].filter(p => p >= 0 && p < d.b.length);
+  await page.click(`.pz-tile[aria-label^="Tile ${d.b[nb[0]] + 1},"]`);
+  await page.waitForTimeout(400);
+}
+await shot('25-pup-puzzle');
 const state = await page.evaluate(() => localStorage.getItem('brainSparks.v1'));
 const sw = await page.evaluate(async () => {
   const reg = await navigator.serviceWorker.ready;
