@@ -16,6 +16,8 @@ await page.evaluate(() => localStorage.clear());
 await page.goto(BASE);
 await page.waitForSelector('.tile');
 await shot('01-home');
+await page.waitForTimeout(1100); await shot('28-home-brain-logo');
+{ const art = await page.evaluate(() => { const i = document.querySelector('.hero-art'); return i && i.complete && i.naturalWidth; }); if (!art) errors.push('[test] hero graphic did not load'); }
 
 async function answerChoices(snapAt, name) {
   // generic loop: answer whatever is on screen until results appear
@@ -233,7 +235,8 @@ console.log('STATE', state);
   let s0 = await st();
   check(!s0.on && !s0.playing && !s0.src && s0.pressed === 'false', 'music should be off by default and not downloaded: ' + JSON.stringify(s0));
   await mp.click('#musicBtn');
-  await mp.waitForTimeout(2200);
+  // wait for loading + the 1.6 s fade-in to finish (up to 8 s on a slow first load)
+  await mp.waitForFunction(() => BS.Music.playing() && BS.Music.el.currentTime > 0.5 && Math.abs(BS.Music.gain() - 0.25) < 0.03, null, { timeout: 8000 }).catch(() => {});
   let s1 = await st();
   check(s1.on && s1.playing && s1.t > 0.5 && s1.pressed === 'true', 'music did not start: ' + JSON.stringify(s1));
   check(Math.abs(s1.gain - 0.25) < 0.03, 'default volume not ~0.25 after fade-in: ' + s1.gain);
@@ -287,7 +290,16 @@ const dp = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 dp.on('pageerror', e => errors.push('[desktop pageerror] ' + e.message));
 await dp.goto(BASE); await dp.waitForSelector('.tile');
 await dp.screenshot({ path: OUT + '16-home-desktop.png' });
-await dp.goto(BASE + 'icons/icon.svg'); await dp.screenshot({ path: OUT + '18-icon-svg.png' });
+await dp.waitForTimeout(1100); await dp.screenshot({ path: OUT + '29-home-brain-desktop.png' });
+// icons: home-screen icon (512), maskable (with the 80% safe-zone circle) and small sizes
+await dp.setViewportSize({ width: 1100, height: 600 });
+await dp.setContent(`<body style="margin:0;background:#2a2a30;display:flex;gap:24px;align-items:center;padding:24px;font:16px sans-serif;color:#fff">
+  <figure style="margin:0;text-align:center"><img src="${BASE}icons/icon-512.png" width="300" style="border-radius:66px"><figcaption>icon-512 (rounded like a phone)</figcaption></figure>
+  <figure style="margin:0;text-align:center;position:relative"><img src="${BASE}icons/icon-maskable-512.png" width="300" style="border-radius:50%"><figcaption>maskable, circle crop</figcaption></figure>
+  <figure style="margin:0;text-align:center"><img src="${BASE}icons/apple-touch-icon.png" width="120" style="border-radius:26px"><figcaption>apple-touch</figcaption></figure>
+  <figure style="margin:0;text-align:center"><img src="${BASE}icons/favicon-48.png" width="48"> <img src="${BASE}icons/favicon-32.png" width="32"> <img src="${BASE}favicon.ico" width="32"><figcaption>favicons (png 48, png 32, .ico)</figcaption></figure></body>`);
+await dp.waitForTimeout(500);
+await dp.screenshot({ path: OUT + '30-icon.png' });
 console.log('ERRORS', JSON.stringify(errors, null, 1));
 if (errors.length) process.exitCode = 1;
 await browser.close();

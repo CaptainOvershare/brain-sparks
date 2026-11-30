@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#050506"/>
-  <g style="isolation:isolate">
-    <circle cx="200" cy="206" r="124" fill="#14E8FF" style="mix-blend-mode:multiply"/>
-    <circle cx="312" cy="206" r="124" fill="#FF5CC6" style="mix-blend-mode:multiply"/>
-    <circle cx="256" cy="304" r="124" fill="#FFE014" style="mix-blend-mode:multiply"/>
-  </g>
-  <path d="M256 150 L278 226 L354 248 L278 270 L256 346 L234 270 L158 248 L234 226 Z" fill="#F4EFE4"/>
-</svg>

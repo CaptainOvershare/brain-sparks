@@ -7,6 +7,7 @@
   const games = ORDER.map(id => BS.games.find(g => g.id === id)).filter(Boolean);
   const byId = id => games.find(g => g.id === id);
   let session = 0; // bumps on every screen change so an abandoned game stops quietly
+  let heroShown = false;
 
   /* ---------- settings applied to the page ---------- */
   function applySettings() {
@@ -67,8 +68,12 @@
     const title = h('h1', { class: 'title', 'aria-label': 'Brain Sparks' });
     let n = 0;
     'BRAIN SPARKS'.split('').forEach(ch => title.appendChild(ch === ' ' ? h('i', { class: 'gap', 'aria-hidden': 'true' }) : h('span', { 'aria-hidden': 'true', class: 'l' + (n++ % 3) }, ch)));
-    app.appendChild(h('section', { class: 'hero' }, title,
-      h('p', { class: 'tagline' }, 'Quick wits. ', h('span', null, 'Daily sparks.'))));
+    const art = h('img', { class: 'hero-art', src: 'images/brand/brain-hero.webp', width: 640, height: 640, alt: '', 'aria-hidden': 'true', decoding: 'async' });
+    app.appendChild(h('section', { class: 'hero' + (heroShown ? '' : ' hero-intro') },
+      art,
+      h('div', { class: 'hero-words' }, title,
+        h('p', { class: 'tagline' }, 'Quick wits. ', h('span', null, 'Daily sparks.')))));
+    heroShown = true; // the gentle fade-in only happens the first time the app opens
     app.appendChild(h('section', { class: 'hello' }, h('h2', null, greeting()), h('p', { class: 'muted' }, sub)));
     app.appendChild(h('section', { class: 'stats', 'aria-label': 'Your progress' },
       h('div', { class: 'stat streak' }, h('div', { class: 'num' }, '🔥 ' + streak), h('div', { class: 'lbl' }, streak === 0 ? 'play today to start a streak' : streak === 1 ? 'day in a row' : 'days in a row')),

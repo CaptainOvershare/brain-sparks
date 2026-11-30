@@ -1,6 +1,6 @@
 /* Offline cache. Bump VERSION whenever files change so devices pick up updates
    (including when you add or replace puzzle pictures). */
-const VERSION = 'brain-sparks-v5';
+const VERSION = 'brain-sparks-v6';
 const FILES = [
   './', './index.html', './css/styles.css', './manifest.webmanifest',
   './js/core.js', './js/music.js', './js/app.js',
@@ -8,7 +8,8 @@ const FILES = [
   './data/words.js', './data/passages.js', './data/puzzles.js',
   './fonts/bungee-latin.woff2', './fonts/nunito-latin.woff2',
   './audio/brain-sparks-theme.mp3',
-  './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'
+  './images/brand/brain-hero.webp', './images/brand/brain-logo.webp',
+  './favicon.ico', './icons/favicon-32.png', './icons/favicon-48.png', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'
 ];
 
 // Read the puzzle picture list from the same file the game uses, so there is only one list to edit.

@@ -31,6 +31,11 @@ Best scores, a daily streak, today's progress, text size, name and sound (off by
 The placeholder pictures were drawn with code (`tools/make_placeholder_puzzles.py`), so there are no copyright concerns.
 Resize photos in one go with e.g. `mogrify -resize 1000x1000^ -gravity center -extent 1000x1000 -quality 80 *.jpg` (ImageMagick).
 
+## Brain graphic, logo and icons
+The home title graphic, top-bar logo, app icons and `favicon.ico` are made from Jon's brain artwork by
+`python3 tools/make_brand_assets.py` (needs the original at `tools/brain-source.jpg`, which is kept out of git).
+Black is turned transparent so the graphic blends into the page. After regenerating, bump `VERSION` in `sw.js`.
+
 ## Background music
 `audio/brain-sparks-theme.mp3` loops in the background when **Music** is turned on (top bar or Settings; off by default,
 volume slider in Settings, default 25%). It starts on a tap (browser autoplay rules), fades in/out, keeps playing across
