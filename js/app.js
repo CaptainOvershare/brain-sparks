@@ -26,10 +26,11 @@
   document.getElementById('homeBtn').addEventListener('click', () => go('#/'));
 
   function go(hash) { if (location.hash === hash) route(); else location.hash = hash; }
-  function screen(gameColor) {
+  function screen(gameId) {
     session++;
     app.innerHTML = '';
-    app.style.setProperty('--game', gameColor || 'var(--accent)');
+    document.body.dataset.game = gameId || 'home';
+    document.body.classList.remove('playing');
     window.scrollTo(0, 0);
     return session;
   }
@@ -54,7 +55,12 @@
       : todayCount < games.length ? 'Lovely work today. Try another game when you\u2019re ready.'
       : 'You played every game today. Wonderful!';
 
-    app.appendChild(h('section', { class: 'hello' }, h('h1', null, greeting()), h('p', { class: 'muted' }, sub)));
+    const title = h('h1', { class: 'title', 'aria-label': 'Brain Sparks' });
+    let n = 0;
+    'BRAIN SPARKS'.split('').forEach(ch => title.appendChild(ch === ' ' ? h('i', { class: 'gap', 'aria-hidden': 'true' }) : h('span', { 'aria-hidden': 'true', class: 'l' + (n++ % 3) }, ch)));
+    app.appendChild(h('section', { class: 'hero' }, title,
+      h('p', { class: 'tagline' }, 'Quick wits. ', h('span', null, 'Daily sparks.'))));
+    app.appendChild(h('section', { class: 'hello' }, h('h2', null, greeting()), h('p', { class: 'muted' }, sub)));
     app.appendChild(h('section', { class: 'stats', 'aria-label': 'Your progress' },
       h('div', { class: 'stat streak' }, h('div', { class: 'num' }, '🔥 ' + streak), h('div', { class: 'lbl' }, streak === 0 ? 'play today to start a streak' : streak === 1 ? 'day in a row' : 'days in a row')),
       h('div', { class: 'stat' }, h('div', { class: 'num' }, todayCount + ' / ' + games.length), h('div', { class: 'lbl' }, 'games played today'))
@@ -63,7 +69,7 @@
     games.forEach(g => {
       const best = Store.best(g.id), done = Store.playedToday(g.id);
       tiles.appendChild(h('button', {
-        class: 'tile', type: 'button', style: { '--tile': g.color },
+        class: 'tile', type: 'button', 'data-game': g.id,
         'aria-label': g.name + ', ' + g.category + ' game. ' + (best ? 'Best score ' + best + '.' : 'Not played yet.') + (done ? ' Played today.' : ''),
         onclick: () => go('#/play/' + g.id)
       },
@@ -82,7 +88,7 @@
 
   /* ---------- Instructions ---------- */
   function renderIntro(g) {
-    screen(g.color);
+    screen(g.id);
     const lvl = Store.level(g.id);
     app.appendChild(h('div', { class: 'intro-head' },
       h('div', { class: 'ico', 'aria-hidden': 'true' }, g.icon),
@@ -103,7 +109,8 @@
   /* ---------- Playing ---------- */
   async function startGame(g) {
     Sound.unlock();
-    const my = screen(g.color);
+    const my = screen(g.id);
+    document.body.classList.add('playing');
     const root = h('section', { class: 'game', 'data-game': g.id });
     app.appendChild(root);
     const ctx = { root, level: Store.level(g.id), game: g, alive: () => session === my };
@@ -130,7 +137,7 @@
     1: 'The next round will be a little gentler. You\u2019ve got this.'
   };
   function renderResult(g, r, rec) {
-    screen(g.color);
+    screen(g.id);
     const stars = r.ratio >= 0.85 ? 3 : r.ratio >= 0.55 ? 2 : 1;
     const box = h('section', { class: 'result', 'aria-label': 'Results' },
       h('h1', null, g.name),
@@ -149,7 +156,7 @@
     app.appendChild(box);
     const nextG = games.find(x => !Store.playedToday(x.id));
     app.appendChild(h('div', { class: 'btn-row' },
-      nextG ? h('button', { class: 'btn block', type: 'button', style: { background: nextG.color }, onclick: () => go('#/play/' + nextG.id) }, 'Next: ' + nextG.name + ' ›') : null,
+      nextG ? h('button', { class: 'btn block', type: 'button', 'data-accent': nextG.id, onclick: () => go('#/play/' + nextG.id) }, 'Next: ' + nextG.name + ' ›') : null,
       h('button', { class: 'btn ' + (nextG ? 'secondary ' : '') + 'block', type: 'button', onclick: () => startGame(g) }, '↻ Play again'),
       h('button', { class: 'btn secondary block', type: 'button', onclick: () => go('#/') }, '⌂ All games')));
   }

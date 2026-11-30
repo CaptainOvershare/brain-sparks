@@ -1,6 +1,6 @@
 import { chromium, devices } from 'playwright';
 const BASE = 'http://localhost:8765/';
-const OUT = '/workspace/mom-brain-games-screens/';
+const OUT = process.env.OUT || '/workspace/mom-brain-games-screens/v2/';
 const errors = [];
 const browser = await chromium.launch();
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true });
@@ -128,5 +128,7 @@ const dp = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 dp.on('pageerror', e => errors.push('[desktop pageerror] ' + e.message));
 await dp.goto(BASE); await dp.waitForSelector('.tile');
 await dp.screenshot({ path: OUT + '16-home-desktop.png' });
+await dp.goto(BASE + 'icons/icon.svg'); await dp.screenshot({ path: OUT + '18-icon-svg.png' });
 console.log('ERRORS', JSON.stringify(errors, null, 1));
+if (errors.length) process.exitCode = 1;
 await browser.close();

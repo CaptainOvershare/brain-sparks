@@ -23,5 +23,5 @@ python3 -m http.server 8765   # then open http://localhost:8765
 Publish directory is the repo root (see `netlify.toml`); no build command. When you change files, bump `VERSION` in `sw.js` so installed copies update.
 
 ## Tests
-`tests/smoke-test.mjs` is a Playwright script that plays every game at 390×844 , saves screenshots, and prints any console or network errors
+`tests/smoke-test.mjs` is a Playwright script that plays every game at 390×844 , saves screenshots, and prints any console or network errors (exit code 1 if any)
 (needs `npm i playwright` and the server running on port 8765).

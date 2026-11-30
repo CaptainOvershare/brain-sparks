@@ -5,26 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Brain Sparks · Daily Brain Games</title>
   <meta name="description" content="Gentle daily brain games: memory, words, math, focus and reading.">
-  <meta name="theme-color" content="#B5522B">
+  <meta name="theme-color" content="#050506">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Brain Sparks">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <link rel="preload" href="fonts/bungee-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/styles.css">
 </head>
-<body>
+<body data-game="home">
   <header class="topbar">
     <button class="topbar-home" id="homeBtn" aria-label="Go to home screen">
-      <span class="logo" aria-hidden="true">✦</span><span class="brand">Brain Sparks</span>
+      <span class="logo" aria-hidden="true">✦</span><span class="brand"><span class="b1">Brain</span> <span class="b2">Sparks</span></span>
     </button>
     <button class="sound-toggle" id="soundBtn" aria-pressed="false">
       <span class="sound-icon" aria-hidden="true">🔇</span><span class="sound-label">Sound off</span>
     </button>
   </header>
   <main id="app" tabindex="-1" aria-live="polite"></main>
+  <footer class="site-footer">Made with <span class="heart" role="img" aria-label="love">❤️</span> by <strong>Jon</strong></footer>
   <noscript><p class="noscript">Please turn on JavaScript to play the games.</p></noscript>
 
   <script src="js/core.js"></script>

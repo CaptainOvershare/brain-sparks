@@ -1,10 +1,11 @@
 /* Simple offline cache. Bump VERSION whenever files change so devices pick up updates. */
-const VERSION = 'brain-sparks-v1';
+const VERSION = 'brain-sparks-v2';
 const FILES = [
   './', './index.html', './css/styles.css', './manifest.webmanifest',
   './js/core.js', './js/app.js',
   './js/games/memory.js', './js/games/words.js', './js/games/math.js', './js/games/focus.js', './js/games/reading.js',
   './data/words.js', './data/passages.js',
+  './fonts/bungee-latin.woff2', './fonts/nunito-latin.woff2',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'
 ];
 self.addEventListener('install', e => {
