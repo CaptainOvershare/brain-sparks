@@ -32,5 +32,6 @@ window.BS_MEMORY_FACES = [
   { id: 'projector',   theme: 'family', src: 'images/memory/projector.webp',   alt: 'Movie projector' },
   { id: 'sourdough',   theme: 'family', src: 'images/memory/sourdough.webp',   alt: 'Loaf of sourdough bread' },
   { id: 'chainsaw',    theme: 'family', src: 'images/memory/chainsaw.webp',    alt: 'Chainsaw' },
-  { id: 'skidder',     theme: 'family', src: 'images/memory/skidder.webp',     alt: 'Log skidder' }
+  { id: 'skidder',     theme: 'family', src: 'images/memory/skidder.webp',     alt: 'Log skidder' },
+  { id: 'butterfly',   theme: 'family', src: 'images/memory/butterfly.webp',   alt: 'Tiger swallowtail butterfly' }
 ];

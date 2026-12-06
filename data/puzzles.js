@@ -18,6 +18,7 @@ window.BS_PUZZLES = [
   { file: 'mountain-lake.webp',    title: 'Mountain Lake' },
   { file: 'cmyk-shapes.webp',      title: 'Color Shapes' },
   { file: 'nubble-light.webp',     title: 'Nubble Lighthouse' },
+  { file: 'swallowtail.webp',      title: 'Swallowtail' },
   { file: 'patchwork-quilt.webp',  title: 'Patchwork Quilt' },
   { file: 'night-village.webp',    title: 'Night Village' }
 ];
