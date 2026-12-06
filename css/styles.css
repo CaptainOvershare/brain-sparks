@@ -263,6 +263,7 @@ body[data-game="focus"] .progress > span { background: var(--ink); }
 }
 .prompt .ask { font-size: 1.05rem; color: var(--ink-soft); font-weight: 800; margin-bottom: .35rem; }
 .prompt .big { font-size: 2.4rem; font-weight: 900; letter-spacing: .01em; line-height: 1.15; word-break: break-word; color: var(--ink); }
+.prompt .big.fit { white-space: nowrap; word-break: normal; overflow: hidden; }
 .prompt .huge { font-weight: 900; font-size: 3.2rem; line-height: 1.15; font-variant-numeric: tabular-nums; color: var(--game); }
 
 .choices { display: grid; gap: .75rem; }

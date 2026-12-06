@@ -1,8 +1,21 @@
 /* Word & vocabulary: "Word Wise" — choose the meaning, or the word for a meaning. */
 (function () {
+
   'use strict';
   const { h, shuffle, pick, askChoice, progressBar } = BS;
   const QUESTIONS = 10;
+
+  // Shrink a single big word so it never breaks mid-word on narrow screens (e.g. a Fold cover screen).
+  function fitWords(root) {
+    const fit = () => root.querySelectorAll('.big.fit').forEach(el => {
+      el.style.fontSize = '';
+      const max = parseFloat(getComputedStyle(el).fontSize);
+      let size = max;
+      while (el.scrollWidth > el.clientWidth && size > 14) { size -= 1; el.style.fontSize = size + 'px'; }
+    });
+    fit();
+    if (!window.__bsFitBound) { window.__bsFitBound = true; window.addEventListener('resize', () => document.querySelectorAll('.big.fit').length && fit()); }
+  }
 
   // Words close enough in meaning that they should never appear as each other's wrong answers.
   const LOOKALIKES = [
@@ -38,7 +51,8 @@
         h('span', { class: 'pill' }, '★ ' + score)));
       ctx.root.appendChild(reverse
         ? h('div', { class: 'prompt' }, h('div', { class: 'ask' }, 'Which word means…'), h('div', { class: 'big', style: { fontSize: '1.6rem' } }, '“' + item[1] + '”'))
-        : h('div', { class: 'prompt' }, h('div', { class: 'ask' }, 'What does this word mean?'), h('div', { class: 'big' }, item[0])));
+        : h('div', { class: 'prompt' }, h('div', { class: 'ask' }, 'What does this word mean?'), h('div', { class: 'big fit' }, item[0])));
+      fitWords(ctx.root);
 
       const res = await askChoice(ctx.root, {
         options: opts.map(o => reverse ? o[0] : o[1]),

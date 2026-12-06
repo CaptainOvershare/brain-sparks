@@ -1,6 +1,6 @@
 /* Offline cache. Bump VERSION whenever files change so devices pick up updates
    (including when you add or replace puzzle pictures). */
-const VERSION = 'brain-sparks-v10';
+const VERSION = 'brain-sparks-v11';
 const FILES = [
   './', './index.html', './css/styles.css', './manifest.webmanifest',
   './js/core.js', './js/music.js', './js/app.js',
