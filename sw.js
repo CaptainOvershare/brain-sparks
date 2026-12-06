@@ -1,13 +1,15 @@
 /* Offline cache. Bump VERSION whenever files change so devices pick up updates
    (including when you add or replace puzzle pictures). */
-const VERSION = 'brain-sparks-v7';
+const VERSION = 'brain-sparks-v8';
 const FILES = [
   './', './index.html', './css/styles.css', './manifest.webmanifest',
   './js/core.js', './js/music.js', './js/app.js',
   './js/games/memory.js', './js/games/words.js', './js/games/math.js', './js/games/focus.js', './js/games/reading.js', './js/games/puzzle.js',
-  './data/words.js', './data/passages.js', './data/puzzles.js',
+  './data/words.js', './data/passages.js', './data/puzzles.js', './data/memory-faces.js',
   './fonts/bungee-latin.woff2', './fonts/nunito-latin.woff2',
   './audio/brain-sparks-theme.mp3',
+  // Memory card art (images/memory/)
+  './images/memory/walnut.webp', './images/memory/clark.webp', './images/memory/eeyore.webp', './images/memory/raven.webp', './images/memory/abby.webp', './images/memory/norman.webp', './images/memory/cardinal.webp', './images/memory/chickadee.webp', './images/memory/bluejay.webp', './images/memory/robin.webp', './images/memory/goldfinch.webp', './images/memory/bluebird.webp', './images/memory/hummingbird.webp', './images/memory/starlife.webp', './images/memory/book.webp', './images/memory/tree.webp', './images/memory/projector.webp', './images/memory/sourdough.webp', './images/memory/chainsaw.webp', './images/memory/skidder.webp',
   './images/brand/brain-hero.webp', './images/brand/brain-logo.webp',
   './favicon.ico', './icons/favicon-32.png', './icons/favicon-48.png', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'
 ];

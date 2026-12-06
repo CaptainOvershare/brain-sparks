@@ -301,8 +301,38 @@ body[data-game="focus"] .progress > span { background: var(--ink); }
 }
 .mem-card .back-pattern { font-size: 1.5rem; color: var(--k); opacity: .5; }
 .mem-card.up { background: var(--paper); border-color: var(--paper); color: var(--paper-ink); }
-.mem-card.matched { background: var(--good-bg); border-color: var(--c); border-width: 4px; cursor: default; }
-.mem-card.miss { background: var(--oops-bg); border-color: var(--m); border-width: 4px; }
+.mem-card { position: relative; overflow: hidden; }
+.mem-img { width: 86%; height: 86%; object-fit: contain; display: block; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.mem-card.matched { background: var(--paper); border-color: var(--c); border-width: 4px; cursor: default; box-shadow: 0 0 0 2px var(--good-bg), 0 0 14px rgba(20, 232, 255, .55); }
+.mem-card.matched::after {
+  content: '✓'; position: absolute; top: 3px; right: 3px; width: 1.35rem; height: 1.35rem; border-radius: 50%;
+  background: var(--c); color: var(--on-ink); font: 900 .95rem/1.35rem var(--display); text-align: center;
+}
+.mem-card.miss { background: var(--paper); border-color: var(--m); border-width: 4px; box-shadow: 0 0 0 2px var(--oops-bg), 0 0 14px rgba(255, 92, 198, .5); }
+
+/* Deck picker (before a Pair Up game) */
+.deck-card h2 { margin-bottom: .2rem; }
+.deck-card p { margin: 0 0 .9rem; }
+.deck-list { display: grid; gap: .65rem; }
+.deck-btn {
+  display: flex; align-items: center; gap: .7rem; width: 100%; min-height: 76px; padding: .55rem .8rem;
+  border-radius: 16px; border: 3px solid var(--line); background: var(--panel-2); color: var(--ink);
+  text-align: left; cursor: pointer; touch-action: manipulation; font: inherit;
+}
+.deck-btn:focus-visible { border-color: var(--c); }
+@media (hover: hover) { .deck-btn:hover { border-color: var(--c); } }
+.deck-btn:active { transform: translateY(2px); }
+.deck-btn.last { border-color: var(--c); background: var(--good-bg); }
+.deck-faces { display: flex; flex: none; padding-right: 14px; }
+.deck-faces img {
+  width: 42px; height: 42px; padding: 3px; margin-right: -14px; border-radius: 11px;
+  background: var(--paper); border: 2px solid var(--bg); object-fit: contain;
+}
+.deck-text { display: grid; gap: .05rem; min-width: 0; }
+.deck-name { font-family: var(--display); font-size: 1.2rem; letter-spacing: .02em; white-space: nowrap; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.deck-last { font-family: var(--font, inherit); font-size: .72rem; letter-spacing: .04em; text-transform: uppercase; background: var(--c); color: var(--on-ink); padding: .1rem .5rem; border-radius: 8px; font-weight: 900; }
+.deck-hint { font-size: .92rem; color: var(--ink-soft); font-weight: 700; }
+.deck-btn:first-child .deck-name { color: var(--y); }
 .mem-card:disabled { cursor: default; }
 
 /* ---------- Focus (odd one out) ---------- */

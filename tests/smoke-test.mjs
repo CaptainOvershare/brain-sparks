@@ -52,11 +52,16 @@ async function openGame(id) {
 await openGame('memory');
 await shot('02-memory-instructions');
 await page.click('button:has-text("Start")');
+await page.waitForSelector('.deck-btn');
+{ const n = await page.$$eval('.deck-btn', els => els.map(e => e.dataset.deck).join(',')); if (n !== 'mix,dogs,birds,family') errors.push('[test] deck picker options wrong: ' + n); }
+await shot('02b-memory-deck-picker');
+await page.click('.deck-btn[data-deck="mix"]');
 await page.waitForSelector('.mem-card.up');
+{ const ok = await page.$$eval('.mem-card img', els => els.length > 0 && els.every(i => i.complete && i.naturalWidth > 0)); if (!ok) errors.push('[test] memory card images did not load'); }
 await shot('03-memory-peek');
 for (let round = 0; round < 3; round++) {
   await page.waitForSelector('.mem-card:not(.up):not([disabled])', { timeout: 10000 });
-  const pics = await page.$$eval('.mem-card', els => els.map(e => e.dataset.pic));
+  const pics = await page.$$eval('.mem-card', els => els.map(e => e.dataset.id));
   const seen = {};
   pics.forEach((p, i) => (seen[p] = seen[p] || []).push(i));
   const pairs = Object.values(seen);

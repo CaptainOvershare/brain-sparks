@@ -5,7 +5,7 @@ A static, senior-friendly brain-training site (plain HTML/CSS/JS, no build step,
 ## Games
 | Category | Game | What it is |
 |---|---|---|
-| Memory | **Pair Up** | Peek at the cards, then find matching picture pairs. 3 rounds; 4 → 10 pairs. |
+| Memory | **Pair Up** | Peek at the cards, then find matching picture pairs. 3 rounds; 4 → 10 pairs. Pictures (dogs, birds, family things) are in `data/memory-faces.js` + `images/memory/`; a deck picker (Mix it up / Dogs / Birds / Family) shows before each game. |
 | Words | **Word Wise** | 10 questions: pick a word's meaning (or the word for a meaning). 75 words in 3 tiers. |
 | Math | **Number Nimble** | 12 mental-math questions, 4 big answer buttons, 6 levels (simple sums → percentages). |
 | Focus | **Odd One Out** | 15 rounds: tap the one symbol that differs (b/d, 6/9…). Grid grows as you speed up. |
