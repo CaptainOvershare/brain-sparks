@@ -17,7 +17,7 @@ window.BS_PUZZLES = [
   { file: 'tulip-field.webp',      title: 'Tulip Field' },
   { file: 'mountain-lake.webp',    title: 'Mountain Lake' },
   { file: 'cmyk-shapes.webp',      title: 'Color Shapes' },
-  { file: 'lighthouse-dusk.webp',  title: 'Lighthouse at Dusk' },
+  { file: 'nubble-light.webp',     title: 'Nubble Lighthouse' },
   { file: 'patchwork-quilt.webp',  title: 'Patchwork Quilt' },
   { file: 'night-village.webp',    title: 'Night Village' }
 ];
